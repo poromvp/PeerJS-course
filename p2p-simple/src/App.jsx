@@ -1,5 +1,5 @@
 import {Peer} from "peerjs";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePeerStore } from "./store";
 //const peer = new Peer();
 //  peer.on("open", (id) =>{
@@ -7,6 +7,7 @@ import { usePeerStore } from "./store";
 //  });
 
 function App() {
+  const [targetId, ]
   const [peerID, setPeerID] = usePeerStore()
   const peer = new Peer()
   useEffect(()=>{
