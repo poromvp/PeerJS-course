@@ -10,7 +10,7 @@ function App() {
   const [peerID, setPeerID] = useState('');
   const [targetId, setTargetId] = useState('');
   const peerInstance = useRef(null);
-  useEffect(() => {
+  useEffect(() => {// dùng use effect để code trong nay chỉ chạy duy nhất 1 lần thôi
     const peer = new Peer()
     peerInstance.current = peer
     peer.on("open", (id) => {
