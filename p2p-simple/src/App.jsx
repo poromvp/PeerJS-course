@@ -1,4 +1,4 @@
-import {Peer} from "peerjs";
+import { Peer } from "peerjs";
 import { useEffect, useState, useRef } from "react";
 //import { usePeerStore } from "./store";
 //const peer = new Peer();
@@ -10,15 +10,21 @@ function App() {
   const [peerID, setPeerID] = useState('');
   const [targetId, setTargetId] = useState('');
   const peerInstance = useRef(null);
-  const peer = new Peer()
-  useEffect(
-    peer.on("open", (id) =>{
-      console.log("id hien tai la",id)
+  useEffect(() => {
+    const peer = new Peer()
+    peer.on("open", (id) => {
+      console.log("id hien tai la", id)
       setPeerID(id)
     })
-    ,[]);
 
-  const connectPeer = ()=>{
+    peer.on('connection', )
+
+    return () => {
+      peer.destroy();
+    };
+  }, []);
+
+  const connectPeer = () => {
     if (!targetId || !peerInstance.current) {
       alert("Vui lòng nhập ID cần kết nối!");
       return;
@@ -26,7 +32,7 @@ function App() {
 
     const conn = peerInstance.current.connect(targetId);
 
-    conn.on('open', ()=>{
+    conn.on('open', () => {
       alert("Kết nối thành công tới: " + targetId);
       conn.send("Xin chào, tôi kết nối từ React!");
     })
@@ -35,14 +41,14 @@ function App() {
     <>
       <p>My Peer ID: {peerID}</p>
       <p>Peer id can ket noi: </p>
-      
-      <input 
-        type="text" 
-        value={targetId} 
+
+      <input
+        type="text"
+        value={targetId}
         onChange={(e) => setTargetId(e.target.value)}
         placeholder="Nhập ID vào đây"
       />
-      <button onClick={connectPeer}>Connect</button>      
+      <button onClick={connectPeer}>Connect</button>
     </>
   );
 }
