@@ -13,7 +13,7 @@ function App() {
   useEffect(() => {// dùng use effect để code trong nay chỉ chạy duy nhất 1 lần thôi
     const peer = new Peer()
     peerInstance.current = peer
-    peer.on("open", (id) => {
+    peer.on("open", (id) => { //xem id hiện tại
       console.log("id hien tai la", id)
       setPeerID(id)
     })
