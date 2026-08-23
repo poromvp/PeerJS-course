@@ -24,7 +24,7 @@ function App() {
       })
     })
 
-    return () => {
+    return () => { // huỷ kết nối
       peer.destroy();
     };
   }, []);
