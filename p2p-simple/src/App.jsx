@@ -29,7 +29,7 @@ function App() {
     };
   }, []);
 
-  const connectPeer = () => {
+  const connectPeer = () => { // kết nối đến đúng id chỉ định
     const conn = peerInstance.current.connect(targetId);
 
     conn.on('open', () => {
