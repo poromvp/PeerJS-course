@@ -12,12 +12,17 @@ function App() {
   const peerInstance = useRef(null);
   useEffect(() => {
     const peer = new Peer()
+    peerInstance.current = peer
     peer.on("open", (id) => {
       console.log("id hien tai la", id)
       setPeerID(id)
     })
 
-    peer.on('connection', )
+    peer.on('connection', (conn)=>{
+      conn.on('open', ()=>{
+        alert("Đã kết nối")
+      })
+    })
 
     return () => {
       peer.destroy();
@@ -25,16 +30,11 @@ function App() {
   }, []);
 
   const connectPeer = () => {
-    if (!targetId || !peerInstance.current) {
-      alert("Vui lòng nhập ID cần kết nối!");
-      return;
-    }
-
     const conn = peerInstance.current.connect(targetId);
 
     conn.on('open', () => {
       alert("Kết nối thành công tới: " + targetId);
-      conn.send("Xin chào, tôi kết nối từ React!");
+      conn.send("Xin chào, tôi kết nối từ !"+ peerID);
     })
   }
   return (
