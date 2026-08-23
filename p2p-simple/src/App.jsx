@@ -7,24 +7,16 @@ import { useEffect, useState, useRef } from "react";
 //  });
 
 function App() {
-  const [peerID, setPeerID] = useState();
+  const [peerID, setPeerID] = useState('');
   const [targetId, setTargetId] = useState('');
   const peerInstance = useRef(null);
-
-  useEffect(()=>{
-    const peer = new Peer()
-    peer.on("open", (id)=>{
+  const peer = new Peer()
+  useEffect(
+    peer.on("open", (id) =>{
+      console.log("id hien tai la",id)
       setPeerID(id)
     })
-
-    peer.on('connection', (conn) => {
-      conn.on('data', (data) => alert("Nhận được tin nhắn: " + data));
-    });
-
-    return ()=>{
-      peer.destroy()
-    }
-  }, [setPeerID])
+    ,[]);
 
   const connectPeer = ()=>{
     if (!targetId || !peerInstance.current) {
