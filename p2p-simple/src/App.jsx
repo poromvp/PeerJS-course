@@ -18,8 +18,8 @@ function App() {
       setPeerID(id)
     })
 
-    peer.on('connection', (conn)=>{
-      conn.on('open', ()=>{
+    peer.on('connection', (conn)=>{ // chờ kết nối
+      conn.on('open', ()=>{ //kết nối
         alert("Đã kết nối")
       })
     })
