@@ -32,12 +32,10 @@ function App() {
     };
   }, []);
   
-  conn.on("data", (data)=>{
-    alert("đã nhận tin nhắn: " + data )
-  })
+  
   const connectPeer = () => { // kết nối đến đúng id chỉ định
     setConn(peerInstance.current.connect(targetId))
-
+    
     conn.on('open', () => {
       alert("Kết nối thành công tới: " + targetId);
       conn.send("Xin chào, tôi kết nối từ !"+ peerID);
@@ -46,13 +44,16 @@ function App() {
 
   function send_message(event){
     
-      if(event.key === 'Enter'){
-        conn.on('open', ()=>{
-          conn.send(sendmsg);
-        })
-      }
+    if(event.key === 'Enter'){
+      conn.on('open', ()=>{
+        conn.send(sendmsg);
+      })
+    }
     
   }
+  conn.on("data", (data)=>{
+    alert("đã nhận tin nhắn: " + data )
+  })
   return (
     <>
       <p>My Peer ID: {peerID}</p>
