@@ -7,8 +7,6 @@ function App() {
   const [sendmsg, setSendmsg] = useState('');
   
   const peerInstance = useRef(null);
-  
-  // DÙNG useRef ĐỂ LƯU ĐƯỜNG TRUYỀN, KHÔNG DÙNG useState
   const connInstance = useRef(null);
 
   useEffect(() => {
