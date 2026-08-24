@@ -9,6 +9,8 @@ import { useEffect, useState, useRef } from "react";
 function App() {
   const [peerID, setPeerID] = useState('');
   const [targetId, setTargetId] = useState('');
+  const [sendmsg, setSendmsg] = useState('');
+  const [conn, setConn] = useState(null);
   const peerInstance = useRef(null);
   useEffect(() => {// dùng use effect để code trong nay chỉ chạy duy nhất 1 lần thôi
     const peer = new Peer()
@@ -30,12 +32,22 @@ function App() {
   }, []);
 
   const connectPeer = () => { // kết nối đến đúng id chỉ định
-    const conn = peerInstance.current.connect(targetId);
+    setConn(peerInstance.current.connect(targetId))
 
     conn.on('open', () => {
       alert("Kết nối thành công tới: " + targetId);
       conn.send("Xin chào, tôi kết nối từ !"+ peerID);
     })
+  }
+
+  function send_message(event){
+    
+      if(event.key === 'Enter'){
+        conn.on('open', ()=>{
+          conn.send(sendmsg);
+        })
+      }
+    
   }
   return (
     <>
@@ -46,6 +58,13 @@ function App() {
         type="text"
         value={targetId}
         onChange={(e) => setTargetId(e.target.value)}
+        placeholder="Nhập ID vào đây"
+      />
+      <input
+        type="text"
+        value={sendmsg}
+        onChange={(e) => setSendmsg(e.target.value)}
+        onKeyDown={send_message}
         placeholder="Nhập ID vào đây"
       />
       <button onClick={connectPeer}>Connect</button>
