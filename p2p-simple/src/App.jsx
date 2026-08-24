@@ -26,11 +26,15 @@ function App() {
       })
     })
 
+    
     return () => { // huỷ kết nối
       peer.destroy();
     };
   }, []);
-
+  
+  conn.on("data", (data)=>{
+    alert("đã nhận tin nhắn: " + data )
+  })
   const connectPeer = () => { // kết nối đến đúng id chỉ định
     setConn(peerInstance.current.connect(targetId))
 
