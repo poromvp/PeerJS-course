@@ -1,80 +1,104 @@
 import { Peer } from "peerjs";
 import { useEffect, useState, useRef } from "react";
-//import { usePeerStore } from "./store";
-//const peer = new Peer();
-//  peer.on("open", (id) =>{
-//    console.log("My peer ID: ", id);
-//  });
 
 function App() {
   const [peerID, setPeerID] = useState('');
   const [targetId, setTargetId] = useState('');
   const [sendmsg, setSendmsg] = useState('');
-  const [conn, setConn] = useState(null);
+  
   const peerInstance = useRef(null);
-  useEffect(() => {// dùng use effect để code trong nay chỉ chạy duy nhất 1 lần thôi
-    const peer = new Peer()
-    peerInstance.current = peer
-    peer.on("open", (id) => { //xem id hiện tại
-      console.log("id hien tai la", id)
-      setPeerID(id)
-    })
+  
+  // DÙNG useRef ĐỂ LƯU ĐƯỜNG TRUYỀN, KHÔNG DÙNG useState
+  const connInstance = useRef(null);
 
-    peer.on('connection', (conn)=>{ // chờ kết nối
-      conn.on('open', ()=>{ //kết nối
-        alert("Đã kết nối")
-      })
-    })
-
+  useEffect(() => {
+    const peer = new Peer();
+    peerInstance.current = peer;
     
-    return () => { // huỷ kết nối
+    peer.on("open", (id) => { 
+      console.log("ID hiện tại là:", id);
+      setPeerID(id);
+    });
+
+    // VAI TRÒ NGƯỜI NGHE: Khi có ai đó kết nối tới mình
+    peer.on('connection', (incomingConn) => { 
+      // 1. Cất đường truyền vào hộp useRef để lát nữa có thể nhắn lại
+      connInstance.current = incomingConn;
+
+      incomingConn.on('open', () => { 
+        alert("Có người đã kết nối tới bạn!");
+      });
+
+      // 2. Lắng nghe tin nhắn từ họ
+      incomingConn.on('data', (data) => {
+        alert("Đã nhận tin nhắn: " + data);
+      });
+    });
+
+    return () => { 
       peer.destroy();
     };
   }, []);
   
-  
-  const connectPeer = () => { // kết nối đến đúng id chỉ định
-    setConn(peerInstance.current.connect(targetId))
+  // VAI TRÒ NGƯỜI GỌI: Khi mình chủ động kết nối tới ai đó
+  const connectPeer = () => { 
+    if (!targetId) return;
+
+    // 1. Tạo kết nối và cất ngay vào hộp useRef
+    const outgoingConn = peerInstance.current.connect(targetId);
+    connInstance.current = outgoingConn;
     
-    conn.on('open', () => {
+    outgoingConn.on('open', () => {
       alert("Kết nối thành công tới: " + targetId);
-      conn.send("Xin chào, tôi kết nối từ !"+ peerID);
-    })
+      outgoingConn.send("Xin chào, tôi kết nối từ: " + peerID);
+    });
+
+    // 2. Lắng nghe tin nhắn họ gửi ngược lại cho mình
+    outgoingConn.on('data', (data) => {
+      alert("Đã nhận tin nhắn: " + data);
+    });
   }
 
-  function send_message(event){
-    
+  function send_message(event) {
     if(event.key === 'Enter'){
-      conn.on('open', ()=>{
-        conn.send(sendmsg);
-      })
+      // Kiểm tra xem đã có đường truyền chưa
+      if (connInstance.current) {
+        // Gửi thẳng luôn, không cần on('open') nữa
+        connInstance.current.send(sendmsg);
+        setSendmsg(''); // Xoá chữ trong ô input cho gọn
+      } else {
+        alert("Chưa có kết nối nào!");
+      }
     }
-    
   }
-  conn.on("data", (data)=>{
-    alert("đã nhận tin nhắn: " + data )
-  })
-  return (
-    <>
-      <p>My Peer ID: {peerID}</p>
-      <p>Peer id can ket noi: </p>
 
-      <input
-        type="text"
-        value={targetId}
-        onChange={(e) => setTargetId(e.target.value)}
-        placeholder="Nhập ID vào đây"
-      />
-      <input
-        type="text"
-        value={sendmsg}
-        onChange={(e) => setSendmsg(e.target.value)}
-        onKeyDown={send_message}
-        placeholder="Nhập ID vào đây"
-      />
-      <button onClick={connectPeer}>Connect</button>
-    </>
+  return (
+    <div style={{ padding: '20px' }}>
+      <p>My Peer ID: <strong>{peerID}</strong></p>
+      
+      <div>
+        <p>Peer ID cần kết nối: </p>
+        <input
+          type="text"
+          value={targetId}
+          onChange={(e) => setTargetId(e.target.value)}
+          placeholder="Nhập ID vào đây"
+        />
+        <button onClick={connectPeer}>Connect</button>
+      </div>
+
+      <div style={{ marginTop: '20px' }}>
+        <p>Gửi tin nhắn:</p>
+        <input
+          type="text"
+          value={sendmsg}
+          onChange={(e) => setSendmsg(e.target.value)}
+          onKeyDown={send_message}
+          placeholder="Gõ nội dung và nhấn Enter"
+        />
+      </div>
+    </div>
   );
 }
 
-export default App
+export default App;
