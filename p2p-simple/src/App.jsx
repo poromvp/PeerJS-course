@@ -56,7 +56,6 @@ function App() {
       alert("Đã nhận tin nhắn: " + data);
     });
   }
-
   function send_message(event) {
     if(event.key === 'Enter'){
       // Kiểm tra xem đã có đường truyền chưa
