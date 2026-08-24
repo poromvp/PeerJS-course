@@ -41,7 +41,6 @@ function App() {
   // VAI TRÒ NGƯỜI GỌI: Khi mình chủ động kết nối tới ai đó
   const connectPeer = () => { 
     if (!targetId) return;
-
     // 1. Tạo kết nối và cất ngay vào hộp useRef
     const outgoingConn = peerInstance.current.connect(targetId);
     connInstance.current = outgoingConn;
