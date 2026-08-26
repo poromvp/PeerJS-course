@@ -101,8 +101,36 @@ const [peerID, setPeerID] = useState('');
 */
 
 function App() {
-  
+  const hostConnections = useRef({}); // Lưu dạng { "id-1": conn1, "id-2": conn2 }
 
+  const handleCreateRoom = () => {
+    const peer = new Peer();
+    peer.on('open', (id) => {
+      setRole('host');
+      setRoomId(id); // Hiện mã này lên để mọi người copy
+    });
+
+    peer.on('connection', (conn) => {
+      conn.on('open', () => {
+        // 1. Cất đường truyền của người mới vào hộp
+        hostConnections.current[conn.peer] = conn;
+
+        // 2. Lấy danh sách ID hiện tại
+        const currentPlayers = Object.keys(hostConnections.current);
+        setPlayers(currentPlayers);
+
+        // 3. Hét lên (Broadcast) cho cả phòng biết có người mới
+        broadcast({ type: 'UPDATE_LOBBY', players: currentPlayers });
+      });
+    });
+  };
+
+  const broadcast = (data) => {
+    Object.values(hostConnections.current).forEach(conn => conn.send(data));
+  };
+
+  
+  
   return (
     <>
       <div style={{ padding: '20px' }}>
