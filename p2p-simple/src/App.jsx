@@ -129,7 +129,26 @@ function App() {
     Object.values(hostConnections.current).forEach(conn => conn.send(data));
   };
 
-  
+  const playerConn = useRef(null);
+
+  const handleJoinRoom = (hostId) => {
+    const peer = new Peer();
+    peer.on('open', () => {
+      const conn = peer.connect(hostId);
+      playerConn.current = conn;
+
+      conn.on('open', () => {
+        setRole('player');
+      });
+
+      // Luôn dỏng tai nghe Broadcast từ Host
+      conn.on('data', (data) => {
+        if (data.type === 'UPDATE_LOBBY') {
+          setPlayers(data.players); // Cập nhật màn hình để thấy nhau
+        }
+      });
+    });
+  };
   
   return (
     <>
