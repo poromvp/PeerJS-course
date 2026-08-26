@@ -1,5 +1,6 @@
 import { Peer } from "peerjs";
 import { useEffect, useState, useRef } from "react";
+import { useLobbyStore } from "./store";
 
 /*
 
@@ -101,6 +102,7 @@ const [peerID, setPeerID] = useState('');
 
 function App() {
   
+
   return (
     <>
       <div style={{ padding: '20px' }}>
