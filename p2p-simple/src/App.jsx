@@ -1,8 +1,9 @@
 import { Peer } from "peerjs";
 import { useEffect, useState, useRef } from "react";
 
-function App() {
-  const [peerID, setPeerID] = useState('');
+/*
+
+const [peerID, setPeerID] = useState('');
   const [targetId, setTargetId] = useState('');
   const [sendmsg, setSendmsg] = useState('');
   
@@ -94,6 +95,40 @@ function App() {
         />
       </div>
     </div>
+  );
+
+*/
+
+function App() {
+  
+  return (
+    <>
+      <div style={{ padding: '20px' }}>
+        <p>My Peer ID: <strong>{peerID}</strong></p>
+
+        <div>
+          <p>Peer ID cần kết nối: </p>
+          <input
+            type="text"
+            value={targetId}
+            onChange={(e) => setTargetId(e.target.value)}
+            placeholder="Nhập ID vào đây"
+          />
+          <button onClick={connectPeer}>Connect</button>
+        </div>
+
+        <div style={{ marginTop: '20px' }}>
+          <p>Gửi tin nhắn:</p>
+          <input
+            type="text"
+            value={sendmsg}
+            onChange={(e) => setSendmsg(e.target.value)}
+            onKeyDown={send_message}
+            placeholder="Gõ nội dung và nhấn Enter"
+          />
+        </div>
+      </div>
+    </>
   );
 }
 
